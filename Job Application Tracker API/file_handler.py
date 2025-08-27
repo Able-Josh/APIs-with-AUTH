@@ -13,3 +13,16 @@ def save_applications(applied_jobs):
             json.dump(applied_jobs, file)
     except:
         return {"message": "Error saving job applications"}
+    
+def load_users():
+    with open("users.json", 'r') as file:
+        if not file:
+            return []
+        return json.load(file)
+    
+def save_users(users):
+    try:
+        with open("users.json", 'w') as file:
+            json.dump(users, file)
+    except:
+        return []
