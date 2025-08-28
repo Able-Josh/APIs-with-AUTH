@@ -4,45 +4,43 @@
 This workspace contains several FastAPI-based RESTful APIs for different use cases. Each API stores data in local JSON files for simplicity.
 
 ## 1. Job Application Tracker API
-- **Features:** Add, list, and search job applications.
+- **Features:** Login to add an application, login view applications.
 - **Endpoints:**  
 	- `POST /applications` (add)  
 	- `GET /applications` (list)  
-	- `GET /applications/search?status=pending` (search)
 - **Files:** `ApplicationAPI.py`, `file_handler.py`, `applications.json`
 - **Security:**  
 	- Implements OAuth2 authentication with JWT tokens.  
 	- Endpoints require a valid token, obtained via `/login`.
 
 ## 2. Notes App API
-- **Features:** Create, read, update, and delete notes.
+- **Features:** Login to create, read notes.
 - **Endpoints:**  
+	- `POST /login`   
 	- `POST /notes`  
-	- `GET /notes/{title}`  
-	- `POST /notes/{title}`  
-	- `DELETE /notes/{title}`
+	- `GET /notes`
 - **Files:** `NotesAPI.py`, `notes.json`, individual note text files
 - **Security:**  
 	- Implements OAuth2 authentication with JWT tokens.  
 	- Endpoints require a valid token, obtained via `/login`.
 
 ## 3. Secure Shopping Cart API
-- **Features:** View products, add to cart, checkout.
+- **Features:** Public sees all products, Login as Admin to add product, Login as customer to add to cart.
 - **Endpoints:**  
-	- `GET /products`  
+	- `POST /admin/add-product`  
 	- `POST /cart/add`  
-	- `GET /cart/checkout`
+	- `GET products`
 - **Files:** `auth.py`, `products.json`, `cart.json`, `users.json`
 - **Security:**  
 	- Implements OAuth2 authentication with JWT tokens in `auth.py`.  
 	- Endpoints require a valid token, obtained via `/login`.
 
 ## 4. Secure Student Portal API
-- **Features:** Add students, get all students, get student by name.
+- **Features:** Register students by username, password and grades, login to view grades.
 - **Endpoints:**  
-	- `GET /students`  
-	- `GET /students/{name}`  
-	- `POST /students`
+	- `POST /register`  
+	- `POST /login`  
+	- `GET /grades`
 - **Files:** `Result-manager.py`, `students.json`
 - **Security:**  
 	- Implements OAuth2 authentication with JWT tokens.  
