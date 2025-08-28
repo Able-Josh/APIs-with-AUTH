@@ -1,0 +1,6 @@
+Date: 2025-08-23 13:53:25.782892
+----------------------------------------
+Title: Kodecamp experience
+========================================
+Body:I am a student of Kodecamp learning Python FastAPI for backend development and it has not been easy. Trying so hard to meet deadlines but I keep pushing.
+----------------------------------------
