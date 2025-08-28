@@ -1,1 +1,42 @@
-[]
+[
+    {
+        "email": "adejumojoshua30@gmail.com",
+        "applications": [
+            {
+                "title": "IT Support",
+                "Company": "Kodehauz",
+                "Date": "2025-08-28",
+                "Status": "pending"
+            },
+            {
+                "title": "Backend Engineer Intern",
+                "Company": "Kodehauz",
+                "Date": "2025-08-28",
+                "Status": "accepted"
+            }
+        ]
+    },
+    {
+        "email": "jozzydam4god@gmail.com",
+        "applications": [
+            {
+                "title": "Technical Support Intern",
+                "Company": "Kodehauz",
+                "Date": "2025-08-28",
+                "Status": "pending"
+            },
+            {
+                "title": "Backend developer",
+                "Company": "Kodehauz",
+                "Date": "2025-08-28",
+                "Status": "accepted"
+            },
+            {
+                "title": "Programmer",
+                "Company": "Kodehauz",
+                "Date": "2025-08-28",
+                "Status": "accepted"
+            }
+        ]
+    }
+]

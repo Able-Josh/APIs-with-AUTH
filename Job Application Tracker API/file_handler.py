@@ -10,7 +10,7 @@ def load_applications():
 def save_applications(applied_jobs):
     try:
         with open(application, 'w') as file:
-            json.dump(applied_jobs, file)
+            json.dump(applied_jobs, file, indent=4)
     except:
         return {"message": "Error saving job applications"}
     

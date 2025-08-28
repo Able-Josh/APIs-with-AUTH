@@ -20,7 +20,6 @@ except:
 class JobApplication(BaseModel):
     job_title:str
     company:str
-    date_applied = datetime.now().date()
     status:Annotated[Literal["pending", "accepted", "rejected"], 
         "Status can only be pending, accepted, or rejected"]
 
@@ -33,7 +32,7 @@ def post_applications(application: JobApplication, token=Depends(auth)):
     new_app = {
         "title": application.job_title,
         "Company": application.company,
-        "Date": application.date_applied,
+        "Date": str(datetime.now().date()),
         "Status": application.status
     }
 
@@ -59,8 +58,7 @@ def get_applications(token=Depends(auth)):
         if user.get("email") == email:
             user_apps = user.get("applications")
             return {"applications": user_apps}
-        else:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="No job application found.")
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="No job application found.")
 
 
 class UserLogin(BaseModel):
@@ -71,8 +69,6 @@ class UserLogin(BaseModel):
 def login(details: UserLogin): 
     email = details.email
     password = details.password
-    if email not in user_db:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="User not found.")
     for account in user_db:
         if email == account.get("email") and password == account.get("password"):
             payload = {
@@ -82,7 +78,8 @@ def login(details: UserLogin):
             return {"token": token, "token_type": "bearer"}
         elif email == account.get("email") and password != account.get("password"):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Incorrect password entered.")
-        
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="User not found.")
+    
 class UserSignUp(BaseModel):
     email: EmailStr
     password: str
