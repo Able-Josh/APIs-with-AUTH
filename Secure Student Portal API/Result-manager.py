@@ -1,13 +1,22 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, status, Depends
+from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel
 import json
+import jwt
 
+auth = OAuth2PasswordBearer(tokenUrl="login")
 app = FastAPI()
+SECRET_KEY = "AB12CD34EF56GH78IJ80"
+ALGORITHM = "HS256"
 
 def load_students():
-    with open("students.json","r") as studs:
-        students = json.load(studs)
-        return students
+    try:
+        with open("students.json","r") as studs:
+            students = json.load(studs)
+            return students
+    except:
+        print("Error loading students")
+        return []
     
 def save_students(students):
     with open("students.json","w") as studs:
@@ -15,52 +24,65 @@ def save_students(students):
 
 students = load_students()
 
-def update_students(student,students=load_students()):
-    students.append(student)
-
-def load_given_student(name,students=load_students()):
-    for student in students:
-        if name.lower() == student.get("name").lower():
-            return student
-    return {"error":"No student record found"}
         
 class Student(BaseModel):
-    name:str
-    subject_scores:list
+    username:str
+    password:str
+    grades:list
     
 
-@app.get("/students")
-def get_students():
-    try:
-        return load_students()
-    except:
-        return {"message": "error loading students data"}
-
-@app.get("/students/{name}")
-def get_given_student(name: str):
-    return load_given_student(name, students)
-
-@app.post("/students")
-def add_student(student: Student):
-    name = student.name
-    scores = student.subject_scores
-    average = sum(scores) / len(scores)
-    if 100 >= average >= 70:
-        grade = "Excellent"
-    elif 69 >= average >= 50:
-        grade = "Good"
-    elif 49 >= average >= 40:
-        grade = "Pass"
-    elif 39 >= average >= 0:
-        grade = "Fail"
+@app.post("/register")
+def register(student:Student):
+    username = student.username
+    password = student.password
+    grades = student.grades
+    payload = {"password":password}
+    password = jwt.encode(payload=payload, key = SECRET_KEY, algorithm=ALGORITHM)
+    for item in students:
+        if item.get("username") == username:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exist.")
     student_data = {
-        "name": name,
-        "scores": scores,
-        "average": average,
-        "grade": grade
+        "username":username,
+        "password": password,
+        "grades":grades
     }
-    update_students(student_data, students)
+    students.append(student_data)
     save_students(students)
-    return student_data
+    return {"message":f"{username} registered successfully."}
+class UserLogin(BaseModel):
+    username:str
+    password:str
+@app.post("/login")
+def login(details:UserLogin):
+    username = details.username
+    password = details.username
+    payload = {"password":password}
+    password = jwt.encode(payload=payload, key=SECRET_KEY, algorithm=ALGORITHM)
+
+    token_payload = {"username":username}
+    token = jwt.encode(payload=token_payload, key=SECRET_KEY, algorithm=ALGORITHM)
+
+    for item in students:
+        if item.get("username") == username and item.get("password") == password:
+            return {
+                "token":token, "token_type":"bearer", "message":"Login successful"
+            }
+        elif item.get("username") == username and item.get("password") != password:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Incorrect Password entered.")
+    raise HTTPException(status_code=401,detail="User not found.")
+
+@app.get("/grades")
+def get_grades(token=Depends(auth)):
+    payload = jwt.decode(jwt=token,key=SECRET_KEY,algorithms=[ALGORITHM])
+    username = payload.get("username")
+    for item in students:
+        if item.get("username") == username:
+            if not item.get("grades"):
+                return {"message":"No result found."}
+            grades = item.get("grades")
+            return {
+                "username":username,
+                "grades":grades
+            }
 
 
