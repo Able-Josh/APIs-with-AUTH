@@ -1,22 +1,21 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException, status
 from pydantic import BaseModel
-import cart
+import utils
 import math
+import auth
+import jwt
 
 app = FastAPI()
 
-# class Product:
-#     def __init__(self,id,name,price):
-#         self.id = id
-#         self.name = name
-#         self.price = price
+
+products = utils.load_products()
+cart_items = utils.load_cart()
+
+
+class Userorder(BaseModel):
+    id: int
+    quantity:int
     
-#     def details(self):
-#         return self.id,self.name,self.price
-
-
-products = cart.load_products()
-cart_items = cart.load_cart()
 
 @app.get("/products")
 def get_products():
@@ -25,11 +24,18 @@ def get_products():
 
 
 @app.post("/cart/add")
-def add_item(product_id: int, qty: int):
+def add_item(order:Userorder,token=Depends(auth.auth)):
+    payload = jwt.decode(jwt=token, key=auth.SECRET_KEY, algorithms=[auth.ALGORITHM])
+    role = payload.get("role")
+    if role != "customer":
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only customers can add to cart")
+    email = payload.get("user_email")
+    product_id = order.id
+    qty = order.quantity
     for item in products:
         if item.get("id") == product_id:
             amount = math.ceil(qty * item.get("price",0))
-            item = {
+            order = {
                 "id":product_id,
                 "name":item.get("name"),
                 "price":item.get("price",0),
@@ -37,18 +43,43 @@ def add_item(product_id: int, qty: int):
                 "amount":amount
                     }
             for exist in cart_items:
-                if product_id == exist.get("id"):
-                    exist["quantity"] = exist.get("quantity", 0) + qty
-                    exist["amount"] = exist.get("quantity",0)*exist.get("price",0)
-                    cart.save_cart(cart_items)
-                    return item
-            cart_items.append(item)
-            cart.save_cart(cart_items)
-            return item
+                if exist["email"] == email:
+                    if product_id == exist["orders"]["id"]:
+                        exist["orders"]["quantity"] = exist["orders"]["quantity"] + qty
+                        exist["orders"]["amount"] = exist["orders"]["quantity"]*exist["orders"]["price"]
+                        utils.save_cart(cart_items)
+                    exist["orders"].append(order)
+                    utils.save_cart(cart_items)    
+                cart_items.append({
+                        "email": email,
+                        "orders": [order]
+                    })
+                utils.save_cart(cart_items)
+                return {
+                    "product":item.get("name"),
+                    "message":"Successfully added to cart"
+                }
         
+class Admin(BaseModel):
+    name: str
+    price: float
 
-@app.get("/cart/checkout")
-def get_cart():
-    if cart_items:
-        return cart_items
-    return {"message":"Cart is empty"}
+@app.post("/admin/add-product")
+def add_product(product:Admin, token=Depends(auth.auth)):
+    payload = jwt.decode(jwt=token, key=auth.SECRET_KEY, algorithms=[auth.ALGORITHM])
+    role = payload.get("role")
+    if role != "admin":
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Only admins can add a product")
+    name = product.name
+    price = product.price
+    id = products[-1]["id"] + 1
+    items = {
+        "id":id,
+        "name":name,
+        "price":price
+    }
+    for product in products:
+        if product.get("name") == name:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Product already exist.")
+        products.append(items)
+        return {"message":f"{name} added successfully."}

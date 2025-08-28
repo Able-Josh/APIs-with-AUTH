@@ -2,6 +2,7 @@ import json
 
 products_file = "products.json"
 cart = "cart.json"
+users = "users.json"
 
 def load_products():
     try:
@@ -25,3 +26,12 @@ def save_cart(cart_items):
             json.dump(cart_items,file)
     except:
         return {"message":"Error saving cart items"}
+
+def load_users():
+        with open(users, 'r') as file:
+            user_data = json.load(file)
+            return user_data
+        
+def save_users(user_data):
+    with open(users, 'w') as file:
+        json.dump(user_data, file)
