@@ -55,25 +55,30 @@ class UserLogin(BaseModel):
 @app.post("/login")
 def login(details:UserLogin):
     username = details.username
-    password = details.username
-    payload = {"password":password}
-    password = jwt.encode(payload=payload, key=SECRET_KEY, algorithm=ALGORITHM)
+    password = details.password
+    # payload = {"password":password}
+    # password = jwt.encode(payload=payload, key=SECRET_KEY, algorithm=ALGORITHM)
 
     token_payload = {"username":username}
     token = jwt.encode(payload=token_payload, key=SECRET_KEY, algorithm=ALGORITHM)
 
     for item in students:
-        if item.get("username") == username and item.get("password") == password:
-            return {
-                "token":token, "token_type":"bearer", "message":"Login successful"
-            }
-        elif item.get("username") == username and item.get("password") != password:
+        if item.get("username") == username:
+            db_password = item.get("password")
+            password_payload = jwt.decode(jwt=db_password, key=SECRET_KEY, algorithms=[ALGORITHM])
+            if password_payload.get("password") == password:
+                return {
+                    "token":token, "token_type":"bearer", "message":"Login successful"
+                }
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Incorrect Password entered.")
     raise HTTPException(status_code=401,detail="User not found.")
 
 @app.get("/grades")
 def get_grades(token=Depends(auth)):
-    payload = jwt.decode(jwt=token,key=SECRET_KEY,algorithms=[ALGORITHM])
+    try:
+        payload = jwt.decode(jwt=token, key=SECRET_KEY, algorithms=[ALGORITHM])
+    except jwt.exceptions.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Invalid token.")
     username = payload.get("username")
     for item in students:
         if item.get("username") == username:
@@ -81,8 +86,9 @@ def get_grades(token=Depends(auth)):
                 return {"message":"No result found."}
             grades = item.get("grades")
             return {
-                "username":username,
-                "grades":grades
+                "username": username,
+                "grades": grades
             }
+
 
 
