@@ -53,6 +53,7 @@ def post_applications(application: JobApplication, token=Depends(auth)):
 def get_applications(token=Depends(auth)):
     payload = jwt.decode(jwt=token, key=SECRET_KEY, algorithms=[ALGORITHM])
     email = payload.get("user_email")
+    
 
     for user in applied:
         if user.get("email") == email:
