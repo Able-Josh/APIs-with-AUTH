@@ -69,18 +69,18 @@ def register(details:UserLogin):
         json.dump(notes, file)
     return {"message": "User registered successfully", "username": username}
 @app.post("/notes")
-def post_notes(notes:Notes,token=Depends(auth)):
+def post_notes(note_data: Notes, token=Depends(auth)):
     payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     if not payload:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
-    title = notes.title
-    body = notes.body
+    title = note_data.title
+    body = note_data.body
     new_note = {
-        "title":title,
-        "body":body
+        "title": title,
+        "body": body
     }
     for user in notes:
-        if user.get("username") == payload.get("username"):
+        if user["username"] == payload.get("username"):
             user["notes"].append(new_note)
             save_note_to_file(notes)
             note_file = f"{title}.txt"
@@ -104,6 +104,7 @@ def get_notes(token = Depends(auth)):
     username = payload.get("username")
     for note in notes:
         if note.get("username") == username:
+            if not note.get("notes"):
+                return {"message":"No notes found for this user."}
             user_notes = note.get("notes")
             return user_notes
-    return {"message":"No notes found for this user."}

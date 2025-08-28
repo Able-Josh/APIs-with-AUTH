@@ -1,0 +1,7 @@
+Author: jozzydam
+Date: 2025-08-28 22:12:37.001202
+----------------------------------------
+Title: Kodecamp Experience
+========================================
+Body:Journey to becoming a backend engineer has not been easy. Trying to meet up with deadlines, trying to catch and kiil a bug and other experiences so far. Butt the goal has kept me going.
+----------------------------------------

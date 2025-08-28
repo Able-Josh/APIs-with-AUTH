@@ -1,0 +1,7 @@
+Author: jozzydam
+Date: 2025-08-28 22:15:09.140185
+----------------------------------------
+Title: Introduction
+========================================
+Body:My name is Joshua, I am an aspiring Backend Engineer, a student of Kodecamp 5.0 learning Python FastAPI for backend programming.
+----------------------------------------
