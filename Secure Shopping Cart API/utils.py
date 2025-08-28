@@ -4,6 +4,13 @@ products_file = "products.json"
 cart = "cart.json"
 users = "users.json"
 
+def save_products(products):
+    try:
+        with open(products_file, "w") as file:
+            json.dump(products, file, indent=4)
+    except:
+        return {"message": "Error saving products"}
+
 def load_products():
     try:
         with open(products_file, 'r') as file:
@@ -23,7 +30,7 @@ def load_cart():
 def save_cart(cart_items):
     try:
         with open(cart, "w") as file:
-            json.dump(cart_items,file)
+            json.dump(cart_items, file, indent=4)
     except:
         return {"message":"Error saving cart items"}
 
@@ -34,4 +41,4 @@ def load_users():
         
 def save_users(user_data):
     with open(users, 'w') as file:
-        json.dump(user_data, file)
+        json.dump(user_data, file, indent=4)

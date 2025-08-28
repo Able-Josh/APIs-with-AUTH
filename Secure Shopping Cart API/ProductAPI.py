@@ -83,3 +83,23 @@ def add_product(product:Admin, token=Depends(auth.auth)):
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Product already exist.")
         products.append(items)
         return {"message":f"{name} added successfully."}
+    
+users = auth.users
+@app.post("/register", status_code=status.HTTP_201_CREATED)
+def register(details:auth.UserLogin):
+    role = details.role
+    email = details.email
+    password = details.password
+
+    for user in users:
+        if user.get("email") == email:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User already exists")
+    
+    new_user = {
+        "role": role,
+        "email": email,
+        "password": password
+    }
+    users.append(new_user)
+    utils.save_users(users)
+    return {"message": "User registered successfully"}
